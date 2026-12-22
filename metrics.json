@@ -1,0 +1,168 @@
+{
+  "rows": 41188,
+  "train_rows": 32950,
+  "test_rows": 8238,
+  "train_prevalence": 0.0637329286798179,
+  "test_prevalence": 0.3083272638990046,
+  "dropped_leaky_columns": [
+    "duration"
+  ],
+  "top_fraction": 0.1,
+  "lightgbm_params": {
+    "num_leaves": 15,
+    "learning_rate": 0.05,
+    "n_estimators": 500,
+    "min_child_samples": 200,
+    "feature_fraction": 0.6,
+    "bagging_fraction": 1.0,
+    "lambda_l2": 0.0
+  },
+  "lightgbm_inner_precision_top10": 0.20647773279352227,
+  "results": [
+    {
+      "model": "random dialling",
+      "roc_auc": 0.514753277154852,
+      "pr_auc": 0.31897936233662305,
+      "brier": 0.3265776302112224,
+      "precision_top10": 0.3183475091130012,
+      "recall_top10": 0.1031496062992126,
+      "lift_top10": 1.0324987323121668,
+      "conversions": 262,
+      "operating_point": {
+        "called": 823,
+        "threshold": 0.8960689529156689,
+        "confusion_matrix": {
+          "true_negative": 5137,
+          "false_positive": 561,
+          "false_negative": 2278,
+          "true_positive": 262
+        },
+        "precision": 0.3183475091130012,
+        "recall": 0.1031496062992126,
+        "f1": 0.15581326196848053,
+        "precision_no": 0.6927848954821308,
+        "recall_no": 0.9015444015444015
+      }
+    },
+    {
+      "model": "logistic regression",
+      "roc_auc": 0.7483210713525674,
+      "pr_auc": 0.526834200244777,
+      "brier": 0.19059416629032566,
+      "precision_top10": 0.5698663426488457,
+      "recall_top10": 0.18464566929133858,
+      "lift_top10": 1.848251547535902,
+      "conversions": 469,
+      "operating_point": {
+        "called": 823,
+        "threshold": 0.6680413758682895,
+        "confusion_matrix": {
+          "true_negative": 5344,
+          "false_positive": 354,
+          "false_negative": 2071,
+          "true_positive": 469
+        },
+        "precision": 0.5698663426488457,
+        "recall": 0.18464566929133858,
+        "f1": 0.27891763306571515,
+        "precision_no": 0.7207012811867836,
+        "recall_no": 0.9378729378729379
+      }
+    },
+    {
+      "model": "LightGBM (tuned)",
+      "roc_auc": 0.6947295362649692,
+      "pr_auc": 0.5107836969133847,
+      "brier": 0.24320620340119273,
+      "precision_top10": 0.6597812879708383,
+      "recall_top10": 0.2137795275590551,
+      "lift_top10": 2.1398733268912467,
+      "conversions": 543,
+      "operating_point": {
+        "called": 823,
+        "threshold": 0.2027796776785965,
+        "confusion_matrix": {
+          "true_negative": 5418,
+          "false_positive": 280,
+          "false_negative": 1997,
+          "true_positive": 543
+        },
+        "precision": 0.6597812879708383,
+        "recall": 0.2137795275590551,
+        "f1": 0.32292595896520965,
+        "precision_no": 0.7306810519217801,
+        "recall_no": 0.9508599508599509
+      }
+    }
+  ],
+  "random_split_check": {
+    "model": "logistic regression, random split",
+    "roc_auc": 0.7930042395867729,
+    "pr_auc": 0.4444265818329072,
+    "brier": 0.07914121556295882,
+    "precision_top10": 0.48116646415552855,
+    "recall_top10": 0.4267241379310345,
+    "lift_top10": 4.271389366070306,
+    "conversions": 396,
+    "operating_point": {
+      "called": 823,
+      "threshold": 0.31181448375234255,
+      "confusion_matrix": {
+        "true_negative": 6883,
+        "false_positive": 427,
+        "false_negative": 532,
+        "true_positive": 396
+      },
+      "precision": 0.48116646415552855,
+      "recall": 0.4267241379310345,
+      "f1": 0.4523129640205597,
+      "precision_no": 0.9282535401213756,
+      "recall_no": 0.9415868673050616
+    }
+  },
+  "error_analysis": {
+    "missed_yes": 1997,
+    "missed_yes_median_score": 0.07403650812543253,
+    "wasted_calls": 280,
+    "missed_by_month": {
+      "may": 384,
+      "aug": 323,
+      "jun": 298,
+      "sep": 201
+    },
+    "missed_by_job": {
+      "admin.": 609,
+      "retired": 275,
+      "technician": 265,
+      "blue-collar": 195
+    },
+    "missed_by_poutcome": {
+      "nonexistent": 1192,
+      "failure": 479,
+      "success": 326
+    },
+    "wasted_by_month": {
+      "may": 47,
+      "aug": 47,
+      "oct": 47,
+      "jun": 43
+    }
+  },
+  "profit": {
+    "assumptions": {
+      "cost_per_call": 3.0,
+      "value_per_conversion": 60.0
+    },
+    "budget_calls": 823,
+    "random": {
+      "conversions": 253.8,
+      "value": 12756
+    },
+    "model": {
+      "conversions": 543,
+      "value": 30111
+    },
+    "extra_value": 17355,
+    "note": "calling everyone also pays off at these assumptions (127686 on 8238 calls); the model matters when there are more clients than agents"
+  }
+}

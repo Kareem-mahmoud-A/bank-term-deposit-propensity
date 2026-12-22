@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Term-deposit propensity - live scorer</title>
+<style>
+  :root { --ink:#14161a; --muted:#5b6470; --line:#e6e3dc; --bg:#fbfaf7; --accent:#0f766e; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink);
+         font:16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  main { max-width: 780px; margin: 0 auto; padding: 40px 20px 64px; }
+  h1 { font-size: 26px; margin: 0 0 6px; letter-spacing: -0.01em; }
+  p.lede { color: var(--muted); margin: 0 0 26px; max-width: 60ch; }
+  .grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:14px 16px; }
+  label { display:block; font-size:13px; color:var(--muted); margin-bottom:4px; }
+  input, select { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px;
+                  background:#fff; font:inherit; color:var(--ink); }
+  .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:22px; margin-top:26px; }
+  .row { display:flex; align-items:baseline; gap:14px; flex-wrap:wrap; }
+  .score { font-size:46px; font-weight:700; letter-spacing:-0.02em; }
+  .baseline { color:var(--muted); font-size:14px; }
+  .bar { height:10px; background:#eee; border-radius:999px; overflow:hidden; margin:14px 0 6px; }
+  .bar > span { display:block; height:100%; background:var(--accent); width:0; transition:width .18s ease; }
+  .note { color:var(--muted); font-size:13px; margin-top:16px; }
+  footer { color:var(--muted); font-size:13px; margin-top:26px; }
+  @media (max-width: 620px) { .grid { grid-template-columns:1fr 1fr; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Who is likely to open a term deposit?</h1>
+  <p class="lede">This page runs a LightGBM model trained on 32,950 phone calls from a Portuguese
+  bank, 2008-2010, in your browser. Change a field and the score moves. Nothing is sent anywhere.</p>
+
+  <div class="grid" id="fields"></div>
+
+  <div class="card">
+    <div class="row">
+      <div class="score" id="score">-</div>
+      <div class="baseline" id="baseline"></div>
+    </div>
+    <div class="bar"><span id="bar"></span></div>
+    <p class="note">The model ranks clients well but its probabilities belong to the 2008-2010
+    campaign, where 6% of calls ended in a deposit. Treat the number as a ranking, not a forecast.</p>
+  </div>
+
+  <footer>Model and code: <span id="trees"></span> trees, exported from <code>train.py</code>.</footer>
+</main>
+
+<script>
+const M = __MODEL_JSON__;
+
+const NUMERIC_FIELDS = [
+  ["age", "Age", 18, 95, 1],
+  ["campaign", "Calls this campaign", 1, 30, 1],
+  ["euribor3m", "Euribor 3-month rate", 0.6, 5.1, 0.01],
+];
+const CATEGORICAL_FIELDS = [
+  ["job", "Job"], ["marital", "Marital status"], ["education", "Education"],
+  ["housing", "Housing loan"], ["loan", "Personal loan"], ["contact", "Contact type"],
+  ["month", "Month of the call"], ["poutcome", "Previous campaign"],
+];
+
+const values = Object.assign({}, M.defaults);
+const fields = document.getElementById("fields");
+
+function addField(key, label, input) {
+  const wrap = document.createElement("div");
+  const lab = document.createElement("label");
+  lab.textContent = label;
+  lab.setAttribute("for", key);
+  input.id = key;
+  input.addEventListener("input", () => {
+    values[key] = input.type === "number" ? parseFloat(input.value) : input.value;
+    render();
+  });
+  wrap.append(lab, input);
+  fields.append(wrap);
+}
+
+NUMERIC_FIELDS.forEach(([key, label, min, max, step]) => {
+  const input = document.createElement("input");
+  input.type = "number"; input.min = min; input.max = max; input.step = step;
+  input.value = M.defaults[key];
+  addField(key, label, input);
+});
+
+CATEGORICAL_FIELDS.forEach(([key, label]) => {
+  const select = document.createElement("select");
+  M.features.filter(f => f.kind === "cat" && f.col === key).forEach(f => {
+    const opt = document.createElement("option");
+    opt.value = f.value; opt.textContent = f.value;
+    if (f.value === M.defaults[key]) opt.selected = true;
+    select.appendChild(opt);
+  });
+  addField(key, label, select);
+});
+
+function vector(v) {
+  return M.features.map(f => f.kind === "num"
+    ? (v[f.col] - f.mean) / f.std
+    : (v[f.col] === f.value ? 1 : 0));
+}
+
+function rawScore(x) {
+  let total = 0;
+  for (const root of M.roots) {
+    let i = root;
+    while (M.F[i] !== -1) i = x[M.F[i]] <= M.T[i] ? M.L[i] : M.R[i];
+    total += M.V[i];
+  }
+  return total;
+}
+
+function probability(v) {
+  const z = rawScore(vector(v));
+  return 1 / (1 + Math.exp(-z));
+}
+
+const baseline = probability(M.defaults);
+
+function render() {
+  const p = probability(values);
+  document.getElementById("score").textContent = (p * 100).toFixed(1) + "%";
+  document.getElementById("bar").style.width = Math.min(100, p * 100).toFixed(1) + "%";
+  document.getElementById("baseline").textContent =
+    "the median client scores " + (baseline * 100).toFixed(1) + "%";
+}
+
+document.getElementById("trees").textContent = M.roots.length;
+render();
+</script>
+</body>
+</html>
