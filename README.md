@@ -4,6 +4,10 @@ A Portuguese bank phoned 41,188 people between 2008 and 2010 to sell a term depo
 11.3% of them said yes. This repo asks one question: **if you can only call 10% of a
 list, which people do you call?**
 
+![The live scorer: client fields on the left, the model score below.](https://kareem-mahmoud-a.github.io/shot-bank.png)
+
+*The live scorer, running the model in the browser.*
+
 **Live demo:** <https://kareem-mahmoud-a.github.io/bank-term-deposit-propensity/>
 The page runs the trained LightGBM model in your browser - 500 trees, walked in
 JavaScript. Change a client's age, job or the Euribor rate and the score moves.
